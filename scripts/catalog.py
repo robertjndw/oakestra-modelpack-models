@@ -35,6 +35,8 @@ RUNNER_BUDGETS = {DEFAULT_RUNNER: 40 * GB}  # free disk after cleanup; unknown r
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
 VERSION_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$")
 REVISION_RE = re.compile(r"^[0-9a-f]{40}$")
+# What reshard.py can split: model.safetensors or model-0000X-of-0000N.safetensors, in any folder.
+RESHARDABLE_RE = re.compile(r"^(.*/)?model(-\d{5}-of-\d{5})?\.safetensors$")
 USER_AGENT = "modelpack-catalog/1.0 (python-urllib)"
 
 
@@ -159,12 +161,14 @@ def check_remote(model):
     files = [f for f in info.get("siblings", []) if not excluded(f["rfilename"], src.get("exclude", []))]
     if not files:
         errors.append("no files left to download after applying source.exclude")
+    reshard = model.get("build", {}).get("reshard", False)
     for f in files:
         if "size" not in f:
             errors.append(f"{f['rfilename']}: size unknown, cannot check the GHCR layer limit")
-        elif f["size"] > MAX_FILE_SIZE:
+        elif f["size"] > MAX_FILE_SIZE and not (reshard and RESHARDABLE_RE.match(f["rfilename"])):
+            hint = "" if reshard else "; set build.reshard: true if it is the model's safetensors weights"
             errors.append(
-                f"{f['rfilename']} is {f['size'] / GB:.2f} GB, above the {MAX_FILE_SIZE / GB:.0f} GB GHCR layer limit"
+                f"{f['rfilename']} is {f['size'] / GB:.2f} GB, above the {MAX_FILE_SIZE / GB:.0f} GB GHCR layer limit{hint}"
             )
 
     total = sum(f.get("size", 0) for f in files)
@@ -281,6 +285,7 @@ def cmd_show(args):
         "META_PRECISION": meta["precision"],
         "META_QUANTIZATION": meta.get("quantization", ""),
         "META_REASONING": "true" if meta.get("reasoning", False) else "false",
+        "BUILD_RESHARD": "true" if model.get("build", {}).get("reshard", False) else "false",
     }
     for key, value in fields.items():
         print(f"{key}={shlex.quote(value)}")

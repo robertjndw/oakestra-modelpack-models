@@ -4,7 +4,15 @@
   "description": "One model in the catalog. CI downloads the source at the pinned revision and pushes it as a ModelPack OCI artifact.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["name", "version", "title", "description", "license", "source", "metadata"],
+  "required": [
+    "name",
+    "version",
+    "title",
+    "description",
+    "license",
+    "source",
+    "metadata"
+  ],
   "properties": {
     "name": {
       "description": "Image repository name. Must equal the file name without .yaml.",
@@ -32,11 +40,17 @@
     "source": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["provider", "repo", "revision"],
+      "required": [
+        "provider",
+        "repo",
+        "revision"
+      ],
       "properties": {
         "provider": {
           "type": "string",
-          "enum": ["huggingface"]
+          "enum": [
+            "huggingface"
+          ]
         },
         "repo": {
           "description": "Repository id in owner/name form.",
@@ -69,15 +83,42 @@
       "description": "Written into the ModelPack config through the Modelfile.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["family", "arch", "format", "param_size", "precision"],
+      "required": [
+        "family",
+        "arch",
+        "format",
+        "param_size",
+        "precision"
+      ],
       "properties": {
-        "family": { "type": "string", "minLength": 1 },
-        "arch": { "type": "string", "minLength": 1 },
-        "format": { "type": "string", "minLength": 1 },
-        "param_size": { "type": "string", "minLength": 1 },
-        "precision": { "type": "string", "minLength": 1 },
-        "quantization": { "type": "string", "minLength": 1 },
-        "reasoning": { "type": "boolean", "default": false }
+        "family": {
+          "type": "string",
+          "minLength": 1
+        },
+        "arch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "format": {
+          "type": "string",
+          "minLength": 1
+        },
+        "param_size": {
+          "type": "string",
+          "minLength": 1
+        },
+        "precision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "quantization": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reasoning": {
+          "type": "boolean",
+          "default": false
+        }
       }
     },
     "build": {
@@ -89,6 +130,11 @@
           "type": "string",
           "minLength": 1,
           "default": "ubuntu-24.04"
+        },
+        "reshard": {
+          "description": "Split safetensors files above the 10 GB registry layer limit into smaller shards. The published weight files then differ from upstream, the tensors do not.",
+          "type": "boolean",
+          "default": false
         }
       }
     }

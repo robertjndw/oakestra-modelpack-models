@@ -1,0 +1,23 @@
+name: gpt-oss-20b
+version: v1
+title: gpt-oss-20b
+description: >-
+  OpenAI gpt-oss-20b, a 21B mixture-of-experts reasoning model with MXFP4 quantized weights.
+  The original/ and metal/ folders are left out; they hold the same weights in other formats.
+license: apache-2.0
+source:
+  provider: huggingface
+  repo: openai/gpt-oss-20b
+  revision: 6cee5e81ee83917806bbde320786a8fb61efebee
+  exclude:
+    - "original/*"
+    - "metal/*"
+metadata:
+  family: gpt-oss
+  arch: transformer
+  format: safetensors
+  param_size: 21b
+  precision: mxfp4
+  reasoning: true
+build:
+  runs_on: ubuntu-24.04

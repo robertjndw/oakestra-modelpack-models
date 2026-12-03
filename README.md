@@ -8,7 +8,15 @@ Hugging Face and pushes the result to GHCR.
 
 | Model | Reference | Source | Size | License |
 |---|---|---|---|---|
-| Qwen 3.8 27B (FP8) | `ghcr.io/robertjndw/models/qwen3.8-27b-fp8:v1` | [Qwen/Qwen3.8-27B-FP8](https://huggingface.co/Qwen/Qwen3.8-27B-FP8) (Hugging Face) | 30.9 GB | Apache-2.0 |
+| Gemma 4 E4B | `ghcr.io/robertjndw/models/gemma-4-e4b-it:v1` | [google/gemma-4-E4B-it](https://huggingface.co/google/gemma-4-E4B-it) | 16.0 GB | Apache-2.0 |
+| Granite 4.2 8B (FP8) | `ghcr.io/robertjndw/models/granite-4.2-8b-fp8:v1` | [ibm-granite/granite-4.2-8b-fp8](https://huggingface.co/ibm-granite/granite-4.2-8b-fp8) | 9.6 GB | Apache-2.0 |
+| gpt-oss-20b | `ghcr.io/robertjndw/models/gpt-oss-20b:v1` | [openai/gpt-oss-20b](https://huggingface.co/openai/gpt-oss-20b) | 13.8 GB | Apache-2.0 |
+| Inkling 2 Mini | `ghcr.io/robertjndw/models/inkling-2-mini:v1` | [thinkingmachines/Inkling-2-Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini) | 20.2 GB | Apache-2.0 |
+| Qwen 3.8 27B (FP8) | `ghcr.io/robertjndw/models/qwen3.8-27b-fp8:v1` | [Qwen/Qwen3.8-27B-FP8](https://huggingface.co/Qwen/Qwen3.8-27B-FP8) | 30.9 GB | Apache-2.0 |
+
+All sources are on Hugging Face. Gemma 4 E4B and Inkling 2 Mini come as one weights file that is
+too big for a GHCR layer, so it gets split into shards during the build (`build.reshard`). The
+tensors themselves are not touched.
 
 ## Using a model in Oakestra
 
@@ -47,6 +55,7 @@ metadata:                      # goes into the ModelPack config via the Modelfil
   reasoning: true
 build:                         # optional
   runs_on: ubuntu-24.04        # per model runner override
+  reshard: false               # true splits model*.safetensors files above 10 GB into 5 GB shards
 ```
 
 Rules:
@@ -70,8 +79,9 @@ python scripts/catalog.py validate --remote
 2. Plan a matrix of the changed models.
 3. Free disk space on the runner.
 4. Download the pinned revision with `hf download`.
-5. Generate a Modelfile with `modctl`.
-6. `modctl build --raw --output-remote` streams the layers to GHCR, one raw layer per file.
+5. If `build.reshard` is set, split oversized safetensors files (`scripts/reshard.py`).
+6. Generate a Modelfile with `modctl`.
+7. `modctl build --raw --output-remote` streams the layers to GHCR, one raw layer per file.
 
 To run it manually, dispatch the `build` workflow (Actions tab, or
 `gh workflow run build -f model=<name> -f force=false`) with `model` (a model name or `all`)
@@ -80,7 +90,8 @@ and `force` (rebuild even if the tag already exists).
 ## Limits
 
 - No weights or other large files are ever committed to this repository.
-- Maximum 10 GB per file (GHCR layer limit).
+- Maximum 10 GB per file (GHCR layer limit). `build.reshard: true` gets around this for the
+  model's own safetensors weights, nothing else.
 - About 40 GB per model on the default free runner. Larger models need `build.runs_on` pointing at a
   bigger runner.
 

@@ -12,6 +12,7 @@ models/<name>.yaml            one file per model, file name = model name
 schema/model.schema.json      JSON Schema for a model file
 scripts/catalog.py            validate | matrix | show
 scripts/build-model.sh        download, generate Modelfile, build and push one model
+scripts/reshard.py            split safetensors files above the 10 GB layer limit (build.reshard)
 scripts/requirements.txt      pinned Python dependencies
 tools.env                     pinned modctl version and checksum
 .github/workflows/            validate.yml (PRs), build.yml (main and manual dispatch)

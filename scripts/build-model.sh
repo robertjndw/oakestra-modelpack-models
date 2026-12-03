@@ -125,7 +125,7 @@ done
 
 # `hf download --dry-run` only prints rounded sizes, so ask the Hub API.
 # filter_repo_objects is what hf download uses for --exclude.
-download_bytes=$("$PYTHON" - "$SOURCE_REPO" "$SOURCE_REVISION" ${SOURCE_EXCLUDE[@]+"${SOURCE_EXCLUDE[@]}"} <<'PY'
+sizes=$("$PYTHON" - "$SOURCE_REPO" "$SOURCE_REVISION" ${SOURCE_EXCLUDE[@]+"${SOURCE_EXCLUDE[@]}"} <<'PY'
 import sys
 
 from huggingface_hub import HfApi
@@ -137,17 +137,22 @@ files = list(filter_repo_objects(info.siblings or [], ignore_patterns=exclude or
 unknown = [s.rfilename for s in files if s.size is None]
 if unknown:
     sys.exit(f"Hub returned no size for: {', '.join(unknown)}")
-print(sum(s.size for s in files))
+print(sum(s.size for s in files), max(s.size for s in files))
 PY
 )
+read -r download_bytes largest_bytes <<<"$sizes"
 
 free_bytes=$(( $(df -Pk "$WORK" | awk 'NR == 2 { print $4 }') * 1024 ))
 # --output-remote streams from the download, so the weights are on disk only once.
+# Resharding briefly holds a second copy of the files it splits.
 required_bytes=$(( download_bytes + download_bytes / 10 ))
+if [[ "$BUILD_RESHARD" == true ]]; then
+  required_bytes=$(( required_bytes + largest_bytes ))
+fi
 human() { awk -v b="$1" 'BEGIN { printf "%.2f GiB", b / 1073741824 }'; }
 echo "Download size: $(human "$download_bytes"), free on $WORK: $(human "$free_bytes")"
 if (( free_bytes < required_bytes )); then
-  die "not enough disk space in $WORK: need $(human "$required_bytes") (download plus 10 percent), have $(human "$free_bytes")"
+  die "not enough disk space in $WORK: need $(human "$required_bytes"), have $(human "$free_bytes")"
 fi
 
 # A reused WORK may hold files from another model or revision, and everything in
@@ -160,6 +165,10 @@ HF_XET_HIGH_PERFORMANCE=1 HF_HUB_DISABLE_PROGRESS_BARS=1 \
   ${exclude_args[@]+"${exclude_args[@]}"}
 # hf keeps download metadata in .cache inside --local-dir; it is not part of the model.
 rm -rf "$MODEL_DIR/.cache"
+
+if [[ "$BUILD_RESHARD" == true ]]; then
+  "$PYTHON" "$SCRIPT_DIR/reshard.py" "$MODEL_DIR"
+fi
 
 generate_args=(--output "$WORK" --overwrite --name "$MODEL_NAME")
 add_meta() {

@@ -1,0 +1,22 @@
+name: inkling-2-mini
+version: v1
+title: Inkling 2 Mini
+description: >-
+  Thinking Machines Inkling 2 Mini, a 26B looped mixture-of-experts vision-language model with
+  NVFP4 and MXFP8 quantized weights. The single 19.5 GB weights file is split into shards during
+  the build.
+license: apache-2.0
+source:
+  provider: huggingface
+  repo: thinkingmachines/Inkling-2-Mini
+  revision: fcd43a4241eb71e9f56f5f4d4bb125438cc613d9
+metadata:
+  family: inkling2
+  arch: transformer
+  format: safetensors
+  param_size: 26b
+  precision: nvfp4
+  reasoning: true
+build:
+  runs_on: ubuntu-24.04
+  reshard: true

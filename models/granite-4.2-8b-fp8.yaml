@@ -1,0 +1,19 @@
+name: granite-4.2-8b-fp8
+version: v1
+title: Granite 4.2 8B (FP8)
+description: >-
+  IBM Granite 4.2 8B with FP8 quantized linear layers (compressed-tensors).
+license: apache-2.0
+source:
+  provider: huggingface
+  repo: ibm-granite/granite-4.2-8b-fp8
+  revision: 6eb3735036ce2010f4ec8319820172a1c06508d7
+metadata:
+  family: granite4.2
+  arch: transformer
+  format: safetensors
+  param_size: 8b
+  precision: fp8
+  reasoning: true
+build:
+  runs_on: ubuntu-24.04

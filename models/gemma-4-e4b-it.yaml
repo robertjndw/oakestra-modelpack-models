@@ -1,0 +1,21 @@
+name: gemma-4-e4b-it
+version: v1
+title: Gemma 4 E4B
+description: >-
+  Google Gemma 4 E4B instruction-tuned model, 8B parameters in BF16. Text, image and audio input.
+  The single 16 GB weights file is split into shards during the build.
+license: apache-2.0
+source:
+  provider: huggingface
+  repo: google/gemma-4-E4B-it
+  revision: 4ecc2ba63bcac23ba4a767fc87025b1450f84c9c
+metadata:
+  family: gemma4
+  arch: transformer
+  format: safetensors
+  param_size: 8b
+  precision: bf16
+  reasoning: true
+build:
+  runs_on: ubuntu-24.04
+  reshard: true
