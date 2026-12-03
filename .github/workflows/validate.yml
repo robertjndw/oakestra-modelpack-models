@@ -1,0 +1,40 @@
+name: validate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: scripts/requirements.txt
+
+      - name: Install requirements
+        run: pip install -r scripts/requirements.txt
+
+      - name: Validate catalog against schema and Hugging Face
+        env:
+          # Optional: raises the Hub rate limit. Fork PRs get an empty value, which the Hub client treats as no token.
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python scripts/catalog.py validate --remote
+
+      - name: ShellCheck
+        run: shellcheck scripts/*.sh
+
+      - name: actionlint
+        uses: raven-actions/actionlint@v2

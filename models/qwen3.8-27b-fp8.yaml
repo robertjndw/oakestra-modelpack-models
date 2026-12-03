@@ -1,0 +1,21 @@
+name: qwen3.8-27b-fp8
+version: v1
+title: Qwen 3.8 27B (FP8)
+description: >-
+  Qwen 3.8 dense 27B vision-language model with fine-grained FP8 weights (block size 128).
+  Thinking mode is on by default and can be disabled per request. 262k native context.
+license: apache-2.0
+source:
+  provider: huggingface
+  repo: Qwen/Qwen3.8-27B-FP8
+  revision: c3a462cc3d38cf351f3b26cbd763469eeb74ef81
+  exclude: []
+metadata:
+  family: qwen3.8
+  arch: transformer
+  format: safetensors
+  param_size: 27b
+  precision: fp8
+  reasoning: true
+build:
+  runs_on: ubuntu-24.04

@@ -1,0 +1,151 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "models/**"
+  workflow_dispatch:
+    inputs:
+      model:
+        description: Model name to build (file name without .yaml), or "all"
+        required: true
+        type: string
+      force:
+        description: Rebuild and overwrite the tag even if it already exists
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+      has_models: ${{ steps.matrix.outputs.has_models }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # --changed diffs against github.event.before, which must be in the clone.
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: scripts/requirements.txt
+
+      - name: Install requirements
+        run: pip install -r scripts/requirements.txt
+
+      - name: Compute build matrix
+        id: matrix
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+          MODEL: ${{ inputs.model }}
+        run: |
+          if [[ "$EVENT_NAME" == push ]]; then
+            matrix=$(python scripts/catalog.py matrix --changed "$BEFORE_SHA" "$HEAD_SHA")
+          elif [[ "$MODEL" == all ]]; then
+            matrix=$(python scripts/catalog.py matrix --all)
+          else
+            matrix=$(python scripts/catalog.py matrix --model "$MODEL")
+          fi
+          echo "$matrix"
+          has_models=$(jq -r '.include | length > 0' <<<"$matrix")
+          {
+            echo "matrix=$matrix"
+            echo "has_models=$has_models"
+          } >>"$GITHUB_OUTPUT"
+
+  build:
+    name: build ${{ matrix.name }}
+    needs: plan
+    if: needs.plan.outputs.has_models == 'true'
+    runs-on: ${{ matrix.runs_on }}
+    timeout-minutes: 300
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    # Two runs pushing the same tag would race; queue them instead of cancelling a
+    # multi-hour upload halfway.
+    concurrency:
+      group: build-${{ matrix.name }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Free disk space
+        run: |
+          df -h /
+          # The build needs the model size plus 10 percent free; a stock runner has about 16 GB.
+          sudo rm -rf /usr/share/dotnet /usr/share/swift /usr/lib/jvm /opt/ghc /usr/local/.ghcup \
+            /usr/local/lib/android /usr/local/share/powershell /usr/local/share/chromium \
+            /opt/hostedtoolcache/CodeQL /opt/hostedtoolcache/go /opt/hostedtoolcache/Ruby \
+            /opt/hostedtoolcache/PyPy /opt/hostedtoolcache/node /opt/az /opt/microsoft /opt/google
+          if command -v docker >/dev/null; then
+            docker image prune -af >/dev/null
+          fi
+          df -h
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: scripts/requirements.txt
+
+      - name: Install requirements
+        run: pip install -r scripts/requirements.txt
+
+      - name: Install modctl
+        run: |
+          # shellcheck source=/dev/null
+          source tools.env
+          # tools.env only pins the linux-amd64 checksum.
+          if [[ "$(uname -m)" != x86_64 ]]; then
+            echo "::error::modctl is only pinned for linux-amd64, this runner is $(uname -m)"
+            exit 1
+          fi
+          tarball="modctl-${MODCTL_VERSION#v}-linux-amd64.tar.gz"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/$tarball" \
+            "https://github.com/modelpack/modctl/releases/download/$MODCTL_VERSION/$tarball"
+          echo "$MODCTL_SHA256_LINUX_AMD64  $RUNNER_TEMP/$tarball" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/$tarball" -C "$RUNNER_TEMP" modctl
+          sudo install -m 0755 "$RUNNER_TEMP/modctl" /usr/local/bin/modctl
+          modctl version
+
+      - name: Log in to GHCR
+        env:
+          REGISTRY_USER: ${{ github.actor }}
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # modctl v0.2.1 reads --password-stdin through a terminal API that fails
+          # on a pipe, so the credentials go through a private --authfile instead.
+          authfile=$(mktemp)
+          trap 'rm -f "$authfile"' EXIT
+          jq -n --arg user "$REGISTRY_USER" --arg pass "$REGISTRY_TOKEN" \
+            '{auths: {"ghcr.io": {username: $user, password: $pass}}}' >"$authfile"
+          modctl login --authfile "$authfile" ghcr.io
+
+      - name: Build and push
+        env:
+          REGISTRY: ghcr.io
+          NAMESPACE: ${{ github.repository_owner }}/models
+          FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          MODEL_FILE: ${{ matrix.file }}
+          # RUNNER_TEMP is on the root disk, which the cleanup step above freed.
+          WORK: ${{ runner.temp }}/model-build
+        run: bash scripts/build-model.sh "$MODEL_FILE"

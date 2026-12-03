@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Model definition",
+  "description": "One model in the catalog. CI downloads the source at the pinned revision and pushes it as a ModelPack OCI artifact.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "version", "title", "description", "license", "source", "metadata"],
+  "properties": {
+    "name": {
+      "description": "Image repository name. Must equal the file name without .yaml.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+    },
+    "version": {
+      "description": "Image tag. Bump it to publish a new build; existing tags are never overwritten.",
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1
+    },
+    "license": {
+      "description": "SPDX license identifier of the model weights.",
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "repo", "revision"],
+      "properties": {
+        "provider": {
+          "type": "string",
+          "enum": ["huggingface"]
+        },
+        "repo": {
+          "description": "Repository id in owner/name form.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9][A-Za-z0-9._-]*$"
+        },
+        "revision": {
+          "description": "Full commit hash. Branches and tags move, so they are not allowed.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "exclude": {
+          "description": "Glob patterns of files to skip when downloading.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true,
+          "default": []
+        },
+        "gated": {
+          "description": "Set to true when the repository requires accepting terms; the build then needs HF_TOKEN.",
+          "type": "boolean",
+          "default": false
+        }
+      }
+    },
+    "metadata": {
+      "description": "Written into the ModelPack config through the Modelfile.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["family", "arch", "format", "param_size", "precision"],
+      "properties": {
+        "family": { "type": "string", "minLength": 1 },
+        "arch": { "type": "string", "minLength": 1 },
+        "format": { "type": "string", "minLength": 1 },
+        "param_size": { "type": "string", "minLength": 1 },
+        "precision": { "type": "string", "minLength": 1 },
+        "quantization": { "type": "string", "minLength": 1 },
+        "reasoning": { "type": "boolean", "default": false }
+      }
+    },
+    "build": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "runs_on": {
+          "description": "GitHub Actions runner label for the build job.",
+          "type": "string",
+          "minLength": 1,
+          "default": "ubuntu-24.04"
+        }
+      }
+    }
+  }
+}

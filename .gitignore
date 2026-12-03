@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Local work directory for downloads and builds
+/.work/
+
+# OS and editors
+.DS_Store
+.idea/
+.vscode/
+*.swp
