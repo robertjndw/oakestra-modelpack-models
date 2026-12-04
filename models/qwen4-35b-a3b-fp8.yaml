@@ -1,0 +1,21 @@
+name: qwen4-35b-a3b-fp8
+version: v1
+title: Qwen4 35B-A3B (FP8)
+description: >-
+  Qwen4 35B mixture-of-experts vision-language model, 3B active, with fine-grained FP8 weights
+  (block size 128). The files also hold a 20B n-gram embedding and a 2B MTP head, 57B parameters
+  in total. Thinking is on by default and set per request with reasoning_effort. 1M native context.
+license: apache-2.0
+source:
+  provider: huggingface
+  repo: Qwen/Qwen4-35B-A3B-FP8
+  revision: 4d35041fcd017a5608bd83bb65388757919d029c
+metadata:
+  family: qwen4
+  arch: transformer
+  format: safetensors
+  param_size: 35b
+  precision: fp8
+  reasoning: true
+build:
+  runs_on: ubuntu-24.04

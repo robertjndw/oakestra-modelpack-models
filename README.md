@@ -13,6 +13,7 @@ Hugging Face and pushes the result to GHCR.
 | gpt-oss-20b | `ghcr.io/robertjndw/models/gpt-oss-20b:v1` | [openai/gpt-oss-20b](https://huggingface.co/openai/gpt-oss-20b) | 13.8 GB | Apache-2.0 |
 | Inkling 2 Mini | `ghcr.io/robertjndw/models/inkling-2-mini:v1` | [thinkingmachines/Inkling-2-Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini) | 20.2 GB | Apache-2.0 |
 | Qwen 3.8 27B (FP8) | `ghcr.io/robertjndw/models/qwen3.8-27b-fp8:v1` | [Qwen/Qwen3.8-27B-FP8](https://huggingface.co/Qwen/Qwen3.8-27B-FP8) | 30.9 GB | Apache-2.0 |
+| Qwen4 35B-A3B (FP8) | `ghcr.io/robertjndw/models/qwen4-35b-a3b-fp8:v1` | [Qwen/Qwen4-35B-A3B-FP8](https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8) | 60.2 GB | Apache-2.0 |
 
 All sources are on Hugging Face. Gemma 4 E4B and Inkling 2 Mini come as one weights file that is
 too big for a GHCR layer, so it gets split into shards during the build (`build.reshard`). The
