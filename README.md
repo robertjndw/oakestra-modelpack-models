@@ -93,7 +93,7 @@ and `force` (rebuild even if the tag already exists).
 - No weights or other large files are ever committed to this repository.
 - Maximum 10 GB per file (GHCR layer limit). `build.reshard: true` gets around this for the
   model's own safetensors weights, nothing else.
-- About 40 GB per model on the default free runner. Larger models need `build.runs_on` pointing at a
+- About 100 GB per model on the default free runner. Larger models need `build.runs_on` pointing at a
   bigger runner.
 
 ## Status

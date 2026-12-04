@@ -30,7 +30,9 @@ DEFAULT_RUNNER = "ubuntu-24.04"
 # Decimal GB, slightly stricter than GiB.
 GB = 1000**3
 MAX_FILE_SIZE = 10 * GB  # GHCR rejects layers above 10 GB and every file becomes one layer
-RUNNER_BUDGETS = {DEFAULT_RUNNER: 40 * GB}  # free disk after cleanup; unknown runners are not checked
+# Free disk after cleanup is about 120 GiB; the build needs the model size plus 10 percent.
+# Unknown runners are not checked.
+RUNNER_BUDGETS = {DEFAULT_RUNNER: 100 * GB}
 
 NAME_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
 VERSION_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$")
