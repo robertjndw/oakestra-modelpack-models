@@ -37,6 +37,15 @@
       "type": "string",
       "minLength": 1
     },
+    "task": {
+      "description": "chat models generate text on /v1/chat/completions, decision models return option probabilities on /v1/systemone. Only kept in the catalog, modctl cannot write it to the ModelPack config.",
+      "type": "string",
+      "enum": [
+        "chat",
+        "decision"
+      ],
+      "default": "chat"
+    },
     "source": {
       "type": "object",
       "additionalProperties": false,

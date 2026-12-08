@@ -1,0 +1,26 @@
+name: d3-mini
+version: v1
+title: vLLM-SR d3-mini
+description: >-
+  vLLM Semantic Router d3-mini (Decision 3.0), a 4B decision model based on Qwen3.5 4B. Instead of
+  generating text it returns a probability for each option of a choice, yes/no or score question.
+  Takes text, JSON, images and video. Needs vLLM 0.34 or newer (/v1/systemone). assets/ and
+  .eval_results/ only hold model card media and benchmark results.
+license: apache-2.0
+task: decision
+source:
+  provider: huggingface
+  repo: vllm-sr/d3-mini
+  revision: df99bf4ca4418bc6908ee68e9b7479af1f3b8800
+  exclude:
+    - "assets/*"
+    - ".eval_results/*"
+metadata:
+  family: d3
+  arch: transformer
+  format: safetensors
+  param_size: 4b
+  precision: bf16
+  reasoning: false
+build:
+  runs_on: ubuntu-24.04

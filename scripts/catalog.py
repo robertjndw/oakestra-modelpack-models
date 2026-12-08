@@ -277,6 +277,7 @@ def cmd_show(args):
         "MODEL_VERSION": model["version"],
         "MODEL_TITLE": model["title"],
         "MODEL_LICENSE": model["license"],
+        "MODEL_TASK": model.get("task", "chat"),
         "SOURCE_PROVIDER": src["provider"],
         "SOURCE_REPO": src["repo"],
         "SOURCE_REVISION": src["revision"],

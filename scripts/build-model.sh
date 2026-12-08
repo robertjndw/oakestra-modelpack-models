@@ -87,6 +87,7 @@ if [[ "$PLAIN_HTTP" == true ]]; then
 fi
 
 echo "Model:     $MODEL_TITLE ($MODEL_NAME $MODEL_VERSION)"
+echo "Task:      $MODEL_TASK"
 echo "Source:    $SOURCE_REPO@$SOURCE_REVISION"
 echo "Reference: $REF"
 echo "Work dir:  $WORK"
@@ -223,6 +224,7 @@ if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
     echo "| Digest | \`$digest\` |"
     echo "| Total size | $(human "$total_bytes") ($total_bytes bytes) |"
     echo "| Layers | $layer_count |"
+    echo "| Task | $MODEL_TASK |"
     echo "| Source | [$SOURCE_REPO](https://huggingface.co/$SOURCE_REPO/tree/$SOURCE_REVISION) @ \`$SOURCE_REVISION\` |"
     echo
   } >>"$GITHUB_STEP_SUMMARY"

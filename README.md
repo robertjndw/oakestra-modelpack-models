@@ -6,18 +6,25 @@ Hugging Face and pushes the result to GHCR.
 
 ## Available models
 
-| Model | Reference | Source | Size | License |
-|---|---|---|---|---|
-| Gemma 4 E4B | `ghcr.io/robertjndw/models/gemma-4-e4b-it:v1` | [google/gemma-4-E4B-it](https://huggingface.co/google/gemma-4-E4B-it) | 16.0 GB | Apache-2.0 |
-| Granite 4.2 8B (FP8) | `ghcr.io/robertjndw/models/granite-4.2-8b-fp8:v1` | [ibm-granite/granite-4.2-8b-fp8](https://huggingface.co/ibm-granite/granite-4.2-8b-fp8) | 9.6 GB | Apache-2.0 |
-| gpt-oss-20b | `ghcr.io/robertjndw/models/gpt-oss-20b:v1` | [openai/gpt-oss-20b](https://huggingface.co/openai/gpt-oss-20b) | 13.8 GB | Apache-2.0 |
-| Inkling 2 Mini | `ghcr.io/robertjndw/models/inkling-2-mini:v1` | [thinkingmachines/Inkling-2-Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini) | 20.2 GB | Apache-2.0 |
-| Qwen 3.8 27B (FP8) | `ghcr.io/robertjndw/models/qwen3.8-27b-fp8:v1` | [Qwen/Qwen3.8-27B-FP8](https://huggingface.co/Qwen/Qwen3.8-27B-FP8) | 30.9 GB | Apache-2.0 |
-| Qwen4 35B-A3B (FP8) | `ghcr.io/robertjndw/models/qwen4-35b-a3b-fp8:v1` | [Qwen/Qwen4-35B-A3B-FP8](https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8) | 60.2 GB | Apache-2.0 |
+| Model | Task | Reference | Source | Size | License |
+|---|---|---|---|---|---|
+| Gemma 4 E4B | chat | `ghcr.io/robertjndw/models/gemma-4-e4b-it:v1` | [google/gemma-4-E4B-it](https://huggingface.co/google/gemma-4-E4B-it) | 16.0 GB | Apache-2.0 |
+| Granite 4.2 8B (FP8) | chat | `ghcr.io/robertjndw/models/granite-4.2-8b-fp8:v1` | [ibm-granite/granite-4.2-8b-fp8](https://huggingface.co/ibm-granite/granite-4.2-8b-fp8) | 9.6 GB | Apache-2.0 |
+| gpt-oss-20b | chat | `ghcr.io/robertjndw/models/gpt-oss-20b:v1` | [openai/gpt-oss-20b](https://huggingface.co/openai/gpt-oss-20b) | 13.8 GB | Apache-2.0 |
+| Inkling 2 Mini | chat | `ghcr.io/robertjndw/models/inkling-2-mini:v1` | [thinkingmachines/Inkling-2-Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini) | 20.2 GB | Apache-2.0 |
+| Qwen 3.8 27B (FP8) | chat | `ghcr.io/robertjndw/models/qwen3.8-27b-fp8:v1` | [Qwen/Qwen3.8-27B-FP8](https://huggingface.co/Qwen/Qwen3.8-27B-FP8) | 30.9 GB | Apache-2.0 |
+| Qwen4 35B-A3B (FP8) | chat | `ghcr.io/robertjndw/models/qwen4-35b-a3b-fp8:v1` | [Qwen/Qwen4-35B-A3B-FP8](https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8) | 60.2 GB | Apache-2.0 |
+| vLLM-SR d3 | decision | `ghcr.io/robertjndw/models/d3:v1` | [vllm-sr/d3](https://huggingface.co/vllm-sr/d3) | 52.2 GB | Apache-2.0 |
+| vLLM-SR d3-flash | decision | `ghcr.io/robertjndw/models/d3-flash:v1` | [vllm-sr/d3-flash](https://huggingface.co/vllm-sr/d3-flash) | 16.8 GB | Apache-2.0 |
+| vLLM-SR d3-mini | decision | `ghcr.io/robertjndw/models/d3-mini:v1` | [vllm-sr/d3-mini](https://huggingface.co/vllm-sr/d3-mini) | 9.1 GB | Apache-2.0 |
 
 All sources are on Hugging Face. Gemma 4 E4B and Inkling 2 Mini come as one weights file that is
 too big for a GHCR layer, so it gets split into shards during the build (`build.reshard`). The
 tensors themselves are not touched.
+
+The d3 models are decision models: they don't generate text, they return a probability for each
+option of a choice, yes/no or score question. vLLM 0.34 or newer serves them on `POST /v1/systemone`,
+not `/v1/chat/completions`.
 
 ## Using a model in Oakestra
 
@@ -42,6 +49,7 @@ version: v1                    # image tag; bump to publish a new build
 title: Qwen 3.8 27B (FP8)
 description: ...
 license: apache-2.0            # SPDX id
+task: chat                     # optional: chat (default) or decision; catalog only, not in the artifact
 source:
   provider: huggingface        # only provider for now
   repo: Qwen/Qwen3.8-27B-FP8
@@ -65,6 +73,7 @@ Rules:
 - `revision` is a full 40 character commit hash, never a branch.
 - Tags are never overwritten. To publish a new build of a model, bump `version`.
 - Open a pull request. Validation runs on the PR. Merging to `main` builds and pushes the model.
+- Set `task: decision` for decision models; leave it out for chat models.
 - Add the model to the table above.
 
 Local check:

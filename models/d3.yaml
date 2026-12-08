@@ -1,0 +1,26 @@
+name: d3
+version: v1
+title: vLLM-SR d3
+description: >-
+  vLLM Semantic Router d3 (Decision 3.0), a 27B decision model based on Qwen3.8 27B. Instead of
+  generating text it returns a probability for each option of a choice, yes/no or score question.
+  Takes text, JSON, images and video. Needs vLLM 0.34 or newer (/v1/systemone). assets/ and
+  .eval_results/ only hold model card media and benchmark results.
+license: apache-2.0
+task: decision
+source:
+  provider: huggingface
+  repo: vllm-sr/d3
+  revision: 62f07e54c6c3a5ff5f695107377edc43e1a86ea8
+  exclude:
+    - "assets/*"
+    - ".eval_results/*"
+metadata:
+  family: d3
+  arch: transformer
+  format: safetensors
+  param_size: 27b
+  precision: bf16
+  reasoning: false
+build:
+  runs_on: ubuntu-24.04

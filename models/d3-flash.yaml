@@ -1,0 +1,26 @@
+name: d3-flash
+version: v1
+title: vLLM-SR d3-flash
+description: >-
+  vLLM Semantic Router d3-flash (Decision 3.0), a 9B decision model based on Qwen3.5 9B. Instead of
+  generating text it returns a probability for each option of a choice, yes/no or score question.
+  Takes text, JSON, images and video. Needs vLLM 0.34 or newer (/v1/systemone). assets/ and
+  .eval_results/ only hold model card media and benchmark results.
+license: apache-2.0
+task: decision
+source:
+  provider: huggingface
+  repo: vllm-sr/d3-flash
+  revision: 67e03e1bc157961c582ee7c6a35d9b15fada3dec
+  exclude:
+    - "assets/*"
+    - ".eval_results/*"
+metadata:
+  family: d3
+  arch: transformer
+  format: safetensors
+  param_size: 9b
+  precision: bf16
+  reasoning: false
+build:
+  runs_on: ubuntu-24.04
