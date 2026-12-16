@@ -1,0 +1,24 @@
+name: nemotron-3.5-decision-8b
+version: v1
+title: Nemotron 3.5 Decision 8B
+description: >-
+  NVIDIA Nemotron 3.5 Decision, an 8.5B decision model based on Ministral 3 8B. Instead of
+  generating text it returns a probability for each option of a choice, yes/no or score question.
+  Text and JSON only, no images. Runs on Ampere or newer. Needs a vLLM build with
+  NemotronForDecision (/v1/systemone). The .py files are only for Transformers with
+  trust_remote_code.
+license: openmdw-1.1
+task: decision
+source:
+  provider: huggingface
+  repo: nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16
+  revision: 23d5cfcfa6df559b92b1d4be81c7d980055f829e
+metadata:
+  family: nemotron-3.5
+  arch: transformer
+  format: safetensors
+  param_size: 8b
+  precision: bf16
+  reasoning: false
+build:
+  runs_on: ubuntu-24.04
