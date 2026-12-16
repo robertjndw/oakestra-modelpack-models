@@ -12,9 +12,9 @@ Hugging Face and pushes the result to GHCR.
 | Granite 4.2 8B (FP8) | chat | `ghcr.io/robertjndw/models/granite-4.2-8b-fp8:v1` | [ibm-granite/granite-4.2-8b-fp8](https://huggingface.co/ibm-granite/granite-4.2-8b-fp8) | 9.6 GB | Apache-2.0 |
 | gpt-oss-20b | chat | `ghcr.io/robertjndw/models/gpt-oss-20b:v1` | [openai/gpt-oss-20b](https://huggingface.co/openai/gpt-oss-20b) | 13.8 GB | Apache-2.0 |
 | Inkling 2 Mini | chat | `ghcr.io/robertjndw/models/inkling-2-mini:v1` | [thinkingmachines/Inkling-2-Mini](https://huggingface.co/thinkingmachines/Inkling-2-Mini) | 20.2 GB | Apache-2.0 |
-| Nemotron 3.5 Decision 8B | decision | `ghcr.io/robertjndw/models/nemotron-3.5-decision-8b:v1` | [nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16) | 17.0 GB | OpenMDW-1.1 |
 | Qwen 3.8 27B (FP8) | chat | `ghcr.io/robertjndw/models/qwen3.8-27b-fp8:v1` | [Qwen/Qwen3.8-27B-FP8](https://huggingface.co/Qwen/Qwen3.8-27B-FP8) | 30.9 GB | Apache-2.0 |
 | Qwen4 35B-A3B (FP8) | chat | `ghcr.io/robertjndw/models/qwen4-35b-a3b-fp8:v1` | [Qwen/Qwen4-35B-A3B-FP8](https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8) | 60.2 GB | Apache-2.0 |
+| Nemotron 3.5 Decision 8B | decision | `ghcr.io/robertjndw/models/nemotron-3.5-decision-8b:v1` | [nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16](https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Decision-8B-BF16) | 17.0 GB | OpenMDW-1.1 |
 | vLLM-SR d3 | decision | `ghcr.io/robertjndw/models/d3:v1` | [vllm-sr/d3](https://huggingface.co/vllm-sr/d3) | 52.2 GB | Apache-2.0 |
 | vLLM-SR d3-flash | decision | `ghcr.io/robertjndw/models/d3-flash:v1` | [vllm-sr/d3-flash](https://huggingface.co/vllm-sr/d3-flash) | 16.8 GB | Apache-2.0 |
 | vLLM-SR d3-mini | decision | `ghcr.io/robertjndw/models/d3-mini:v1` | [vllm-sr/d3-mini](https://huggingface.co/vllm-sr/d3-mini) | 9.1 GB | Apache-2.0 |
